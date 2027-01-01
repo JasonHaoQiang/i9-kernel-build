@@ -54,11 +54,16 @@ K=kernel
 OBJ="$ROOT/output/obj/KERNEL_OBJ"
 MK="make -C $K ARCH=arm CROSS_COMPILE=$CROSS_COMPILE O=$OBJ TARGET_PRODUCT=hexing72_cwet_kk"
 
+# toolchain sanity check
+chmod +x "$ROOT"/toolchain/arm-linux-androideabi-4.7/bin/* || true
+"$CROSS_COMPILEgcc" --version || { echo "TOOLCHAIN BROKEN"; ls -la "$ROOT/toolchain/arm-linux-androideabi-4.7/bin/" | head -20; exit 1; }
+
 $MK 3g-iot-B_linux_defconfig
 $MK silentoldconfig
-$MK -j"$(nproc)" 2>&1 | tee "$ROOT/output/full_build.log" | tail -5 || {
-    tail -100 "$ROOT/output/full_build.log"; exit 1; }
-$MK modules
+$MK -j"$(nproc)" > "$ROOT/output/full_build.log" 2>&1 || {
+    echo "BUILD FAILED, last 100 lines:"; tail -100 "$ROOT/output/full_build.log"; exit 1; }
+make -C $K ARCH=arm CROSS_COMPILE=$CROSS_COMPILE O=$OBJ TARGET_PRODUCT=hexing72_cwet_kk modules > "$ROOT/output/modules_build.log" 2>&1 || {
+    echo "MODULES FAILED"; tail -50 "$ROOT/output/modules_build.log"; exit 1; }
 
 # ---------------------------------------------------------------- pack
 python3 pack_mtk_image.py "$OBJ/arch/arm/boot/zImage" output/kernel_i9.bin
