@@ -13,6 +13,10 @@ mkdir -p output/obj
 cp -rfa external/hexing72_cwet_kk/. output/obj/
 rm -rf output/obj/KERNEL_OBJ
 mkdir -p output/obj/KERNEL_OBJ
+# preserve custgen-generated headers from the snapshot (dfo_boot.h etc.)
+if [ -d external/hexing72_cwet_kk/KERNEL_OBJ/include ]; then
+    cp -rfa external/hexing72_cwet_kk/KERNEL_OBJ/include/. output/obj/KERNEL_OBJ/include/
+fi
 
 # ---------------------------------------------------------------- LCM
 # I9 panel registers as "st7789v_qvga" (ST7789V QVGA DBI). The OrangePi
