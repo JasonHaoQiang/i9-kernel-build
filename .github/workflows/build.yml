@@ -25,6 +25,14 @@ jobs:
       - name: Build kernel
         run: bash build.sh
 
+      - name: Upload build log (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          if-no-files-found: ignore
+          path: output/full_build.log
+
       - name: Upload kernel artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -32,6 +40,7 @@ jobs:
           if-no-files-found: error
           path: |
             output/kernel_i9.bin
+            output/eac_ioctl_test
             output/.config
             output/System.map
             output/build_tail.log
