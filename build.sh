@@ -60,7 +60,7 @@ MK="make -C $K ARCH=arm CROSS_COMPILE=$CROSS_COMPILE O=$OBJ TARGET_PRODUCT=hexin
 
 # toolchain sanity check
 chmod +x "$ROOT"/toolchain/arm-linux-androideabi-4.7/bin/* || true
-"$CROSS_COMPILEgcc" --version || { echo "TOOLCHAIN BROKEN"; ls -la "$ROOT/toolchain/arm-linux-androideabi-4.7/bin/" | head -20; exit 1; }
+"${CROSS_COMPILE}gcc" --version || { echo "TOOLCHAIN BROKEN"; ls -la "$ROOT/toolchain/arm-linux-androideabi-4.7/bin/" | head -20; exit 1; }
 
 $MK 3g-iot-B_linux_defconfig
 $MK silentoldconfig
@@ -73,7 +73,7 @@ make -C $K ARCH=arm CROSS_COMPILE=$CROSS_COMPILE O=$OBJ TARGET_PRODUCT=hexing72_
 python3 pack_mtk_image.py "$OBJ/arch/arm/boot/zImage" output/kernel_i9.bin
 
 # static ioctl test tool for on-device audio register access
-$CROSS_COMPILEgcc -static -O2 -o output/eac_ioctl_test eac_ioctl_test.c 2>/dev/null || \
+${CROSS_COMPILE}gcc -static -O2 -o output/eac_ioctl_test eac_ioctl_test.c 2>/dev/null || \
     gcc -static -O2 -o output/eac_ioctl_test eac_ioctl_test.c
 
 cp "$OBJ/.config" output/.config
