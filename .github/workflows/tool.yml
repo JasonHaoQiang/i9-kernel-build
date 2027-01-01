@@ -1,0 +1,27 @@
+name: Build eac test tool
+
+on:
+  push:
+    paths:
+      - "eac_ioctl_test.c"
+      - "aud_ioctl.h"
+      - ".github/workflows/tool.yml"
+  workflow_dispatch:
+
+jobs:
+  tool:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch toolchain
+        run: git clone --depth 1 https://github.com/orangepi-xunlong/OrangePi3G-iot_toolchain.git toolchain
+      - name: Compile
+        run: |
+          chmod +x toolchain/arm-linux-androideabi-4.7/bin/* || true
+          toolchain/arm-linux-androideabi-4.7/bin/arm-linux-androideabi-gcc -static -O2 -o eac_ioctl_test eac_ioctl_test.c
+          file eac_ioctl_test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eac_ioctl_test
+          if-no-files-found: error
+          path: eac_ioctl_test
