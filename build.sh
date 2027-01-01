@@ -63,6 +63,10 @@ $MK modules
 # ---------------------------------------------------------------- pack
 python3 pack_mtk_image.py "$OBJ/arch/arm/boot/zImage" output/kernel_i9.bin
 
+# static ioctl test tool for on-device audio register access
+$CROSS_COMPILEgcc -static -O2 -o output/eac_ioctl_test eac_ioctl_test.c 2>/dev/null || \
+    gcc -static -O2 -o output/eac_ioctl_test eac_ioctl_test.c
+
 cp "$OBJ/.config" output/.config
 cp "$OBJ/System.map" output/System.map 2>/dev/null || true
 tail -50 "$ROOT/output/full_build.log" > output/build_tail.log || true

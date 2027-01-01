@@ -6,7 +6,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-22.04
     steps:
       - name: Checkout build scripts
         uses: actions/checkout@v4
@@ -32,6 +32,7 @@ jobs:
           if-no-files-found: error
           path: |
             output/kernel_i9.bin
+            output/eac_ioctl_test
             output/.config
             output/System.map
             output/build_tail.log
