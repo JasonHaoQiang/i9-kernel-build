@@ -2,6 +2,10 @@ name: Build MT6572 (I9) kernel
 
 on:
   push:
+    paths:
+      - "build.sh"
+      - "pack_mtk_image.py"
+      - ".github/workflows/build.yml"
   workflow_dispatch:
 
 jobs:
@@ -38,9 +42,9 @@ jobs:
         with:
           name: i9-kernel
           if-no-files-found: error
+          include-hidden-files: true
           path: |
             output/kernel_i9.bin
-            output/eac_ioctl_test
             output/.config
             output/System.map
             output/build_tail.log
