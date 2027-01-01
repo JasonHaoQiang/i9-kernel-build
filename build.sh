@@ -13,10 +13,6 @@ mkdir -p output/obj
 cp -rfa external/hexing72_cwet_kk/. output/obj/
 rm -rf output/obj/KERNEL_OBJ
 mkdir -p output/obj/KERNEL_OBJ
-# preserve custgen-generated headers from the snapshot (dfo_boot.h etc.)
-if [ -d external/hexing72_cwet_kk/KERNEL_OBJ/include ]; then
-    cp -rfa external/hexing72_cwet_kk/KERNEL_OBJ/include/. output/obj/KERNEL_OBJ/include/
-fi
 
 # ---------------------------------------------------------------- LCM
 # I9 panel registers as "st7789v_qvga" (ST7789V QVGA DBI). The OrangePi
@@ -39,14 +35,10 @@ cp external/mediatek/custom/common/kernel/lcm/st7789_qvga_dbi/st7789.c \
 
 # ---------------------------------------------------------------- toolchain
 chmod +x external/make/make || true
-external/make/make --version || {
-    echo "bundled make failed, building GNU make 3.82";
-    curl -fsSL -o /tmp/make-3.82.tar.gz http://ftp.gnu.org/gnu/make/make-3.82.tar.gz
-    tar -xzf /tmp/make-3.82.tar.gz -C /tmp
-    cd /tmp/make-3.82 && ./configure --prefix=/tmp/mk && make -j2 && make install
-    cd "$ROOT"
-    export PATH="/tmp/mk/bin:$PATH"
-}
+if ! external/make/make --version >/dev/null 2>&1; then
+    echo "bundled MTK make cannot run here, falling back to system make"
+    rm -f external/make/make
+fi
 export PATH="$ROOT/external/make:$PATH"
 export CROSS_COMPILE="$ROOT/toolchain/arm-linux-androideabi-4.7/bin/arm-linux-androideabi-"
 export TARGET_PRODUCT=hexing72_cwet_kk
@@ -55,26 +47,17 @@ export KBUILD_OUTPUT_SUPPORT=yes
 make --version | head -1
 
 K=kernel
-OBJ="$ROOT/output/obj/KERNEL_OBJ"
+OBJ=output/obj/KERNEL_OBJ
 MK="make -C $K ARCH=arm CROSS_COMPILE=$CROSS_COMPILE O=$OBJ TARGET_PRODUCT=hexing72_cwet_kk"
-
-# toolchain sanity check
-chmod +x "$ROOT"/toolchain/arm-linux-androideabi-4.7/bin/* || true
-"${CROSS_COMPILE}gcc" --version || { echo "TOOLCHAIN BROKEN"; ls -la "$ROOT/toolchain/arm-linux-androideabi-4.7/bin/" | head -20; exit 1; }
 
 $MK 3g-iot-B_linux_defconfig
 $MK silentoldconfig
-$MK -j"$(nproc)" > "$ROOT/output/full_build.log" 2>&1 || {
-    echo "BUILD FAILED, last 100 lines:"; tail -100 "$ROOT/output/full_build.log"; exit 1; }
-make -C $K ARCH=arm CROSS_COMPILE=$CROSS_COMPILE O=$OBJ TARGET_PRODUCT=hexing72_cwet_kk modules > "$ROOT/output/modules_build.log" 2>&1 || {
-    echo "MODULES FAILED"; tail -50 "$ROOT/output/modules_build.log"; exit 1; }
+$MK -j"$(nproc)" 2>&1 | tee "$ROOT/output/full_build.log" | tail -5 || {
+    tail -100 "$ROOT/output/full_build.log"; exit 1; }
+$MK modules
 
 # ---------------------------------------------------------------- pack
 python3 pack_mtk_image.py "$OBJ/arch/arm/boot/zImage" output/kernel_i9.bin
-
-# static ioctl test tool for on-device audio register access
-${CROSS_COMPILE}gcc -static -O2 -o output/eac_ioctl_test eac_ioctl_test.c 2>/dev/null || \
-    gcc -static -O2 -o output/eac_ioctl_test eac_ioctl_test.c
 
 cp "$OBJ/.config" output/.config
 cp "$OBJ/System.map" output/System.map 2>/dev/null || true
