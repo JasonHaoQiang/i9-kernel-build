@@ -51,7 +51,7 @@ export KBUILD_OUTPUT_SUPPORT=yes
 make --version | head -1
 
 K=kernel
-OBJ=output/obj/KERNEL_OBJ
+OBJ="$ROOT/output/obj/KERNEL_OBJ"
 MK="make -C $K ARCH=arm CROSS_COMPILE=$CROSS_COMPILE O=$OBJ TARGET_PRODUCT=hexing72_cwet_kk"
 
 $MK 3g-iot-B_linux_defconfig
